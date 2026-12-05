@@ -1,0 +1,162 @@
+version: 2
+
+models:
+  - name: dim_user
+    description: Dimenzia používateľov s vekovou skupinou a povolaním.
+    columns:
+      - name: user_id
+        description: Identifikátor používateľa.
+        data_tests:
+          - unique
+          - not_null
+      - name: gender
+        description: Pohlavie používateľa.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['M', 'F']
+      - name: age_group
+        description: Názov vekovej skupiny.
+        data_tests:
+          - not_null
+      - name: occupation
+        description: Názov povolania.
+        data_tests:
+          - not_null
+
+  - name: dim_movie
+    description: Dimenzia filmov so zoznamom žánrov.
+    columns:
+      - name: movie_id
+        description: Identifikátor filmu.
+        data_tests:
+          - unique
+          - not_null
+      - name: title
+        description: Názov filmu.
+        data_tests:
+          - not_null
+      - name: genre_name
+        description: Žánre filmu oddelené čiarkou.
+        data_tests:
+          - not_null
+
+  - name: dim_date
+    description: Dátumová dimenzia pokrývajúca obdobie hodnotení.
+    columns:
+      - name: date_id
+        description: Identifikátor dátumu vo formáte YYYYMMDD.
+        data_tests:
+          - unique
+          - not_null
+      - name: rated_at
+        description: Kalendárny dátum.
+        data_tests:
+          - unique
+          - not_null
+      - name: month
+        description: Číslo mesiaca.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+                quote: false
+      - name: day_of_week
+        description: Číslo dňa v týždni (1 = pondelok).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5, 6, 7]
+                quote: false
+      - name: quarter
+        description: Číslo štvrťroka.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4]
+                quote: false
+
+  - name: dim_time
+    description: Časová dimenzia s presnosťou na sekundy.
+    columns:
+      - name: time_id
+        description: Identifikátor času vo formáte HHMMSS.
+        data_tests:
+          - unique
+          - not_null
+      - name: hour
+        description: Hodina (0 až 23).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]
+                quote: false
+      - name: time_of_day
+        description: Časť dňa.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['morning', 'afternoon', 'evening', 'night']
+
+  - name: fact_rating
+    description: Tabuľka faktov s hodnoteniami filmov.
+    columns:
+      - name: rating_id
+        description: Identifikátor hodnotenia.
+        data_tests:
+          - unique
+          - not_null
+      - name: user_id
+        description: Odkaz na dim_user.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_user')
+                field: user_id
+      - name: movie_id
+        description: Odkaz na dim_movie.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_movie')
+                field: movie_id
+      - name: date_id
+        description: Odkaz na dim_date.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_id
+      - name: time_id
+        description: Odkaz na dim_time.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_time')
+                field: time_id
+      - name: rating
+        description: Hodnotenie filmu (1 až 5).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5]
+                quote: false
+      - name: rating_percentage
+        description: Hodnotenie v percentách.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [20, 40, 60, 80, 100]
+                quote: false

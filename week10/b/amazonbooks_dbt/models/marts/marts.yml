@@ -1,0 +1,99 @@
+version: 2
+
+models:
+  - name: dim_user
+    description: Dimenzia pouzivatelov, SCD typ 2 (historia povolania, vzdelania a veku zo snapshotu snap_users).
+    columns:
+      - name: user_key
+        description: Surrogate kluc verzie pouzivatela.
+        data_tests: [unique, not_null]
+      - name: user_id
+        data_tests: [not_null]
+      - name: gender
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Male', 'Female']
+      - name: occupation
+        data_tests: [not_null]
+      - name: education_level
+        data_tests: [not_null]
+      - name: is_current
+        data_tests: [not_null]
+
+  - name: dim_book
+    description: Dimenzia knih, SCD typ 1 (zmeny sa prepisuju).
+    columns:
+      - name: isbn
+        data_tests: [unique, not_null]
+      - name: title
+        data_tests: [not_null]
+
+  - name: dim_date
+    description: Datumova dimenzia pokryvajuca obdobie hodnoteni.
+    columns:
+      - name: date_id
+        data_tests: [unique, not_null]
+      - name: rated_date
+        data_tests: [unique, not_null]
+      - name: month
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+                quote: false
+
+  - name: dim_time
+    description: Casova dimenzia s presnostou na sekundy.
+    columns:
+      - name: time_id
+        data_tests: [unique, not_null]
+      - name: time_of_day
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['morning', 'afternoon', 'evening', 'night']
+
+  - name: fact_rating
+    description: Tabulka faktov s hodnoteniami knih.
+    columns:
+      - name: rating_id
+        data_tests: [unique, not_null]
+      - name: user_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_user')
+                field: user_key
+      - name: isbn
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_book')
+                field: isbn
+      - name: date_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_id
+      - name: time_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_time')
+                field: time_id
+      - name: rating
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5]
+                quote: false

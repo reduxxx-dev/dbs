@@ -1,0 +1,136 @@
+version: 2
+
+models:
+  - name: stg_age_group
+    description: Vekové skupiny používateľov zo zdroja bronze.age_group.
+    columns:
+      - name: age_group_id
+        description: Identifikátor vekovej skupiny.
+        data_tests:
+          - unique
+          - not_null
+
+  - name: stg_occupations
+    description: Povolania používateľov zo zdroja bronze.occupations.
+    columns:
+      - name: occupation_id
+        description: Identifikátor povolania.
+        data_tests:
+          - unique
+          - not_null
+
+  - name: stg_genres
+    description: Žánre filmov zo zdroja bronze.genres.
+    columns:
+      - name: genre_id
+        description: Identifikátor žánru.
+        data_tests:
+          - unique
+          - not_null
+
+  - name: stg_movies
+    description: Očistené a pretypované filmy zo zdroja bronze.movies.
+    columns:
+      - name: movie_id
+        description: Identifikátor filmu.
+        data_tests:
+          - unique
+          - not_null
+      - name: title
+        description: Názov filmu.
+        data_tests:
+          - not_null
+
+  - name: stg_genres_movies
+    description: Väzba medzi filmami a žánrami zo zdroja bronze.genres_movies.
+    columns:
+      - name: genre_movie_id
+        description: Identifikátor väzby film - žáner.
+        data_tests:
+          - unique
+          - not_null
+      - name: movie_id
+        description: Identifikátor filmu.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_movies')
+                field: movie_id
+      - name: genre_id
+        description: Identifikátor žánru.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_genres')
+                field: genre_id
+
+  - name: stg_users
+    description: Očistení a pretypovaní používatelia zo zdroja bronze.users.
+    columns:
+      - name: user_id
+        description: Identifikátor používateľa.
+        data_tests:
+          - unique
+          - not_null
+      - name: age
+        description: Identifikátor vekovej skupiny.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_age_group')
+                field: age_group_id
+      - name: gender
+        description: Pohlavie používateľa (M alebo F).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['M', 'F']
+      - name: occupation_id
+        description: Identifikátor povolania.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_occupations')
+                field: occupation_id
+
+  - name: stg_ratings
+    description: Hodnotenia filmov používateľmi zo zdroja bronze.ratings.
+    columns:
+      - name: rating_id
+        description: Identifikátor hodnotenia.
+        data_tests:
+          - unique
+          - not_null
+      - name: user_id
+        description: Identifikátor používateľa.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_users')
+                field: user_id
+      - name: movie_id
+        description: Identifikátor filmu.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_movies')
+                field: movie_id
+      - name: rating
+        description: Hodnotenie filmu (1 až 5).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5]
+                quote: false
+      - name: rated_at
+        description: Dátum a čas hodnotenia.
+        data_tests:
+          - not_null

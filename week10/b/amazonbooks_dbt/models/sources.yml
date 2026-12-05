@@ -1,0 +1,12 @@
+version: 2
+
+sources:
+  - name: bronze
+    schema: "{{ var('bronze_schema') }}"
+    description: Surove data z CSV suborov datasetu AmazonBooks
+    tables:
+      - name: occupations
+      - name: education_levels
+      - name: users
+      - name: books
+      - name: ratings
